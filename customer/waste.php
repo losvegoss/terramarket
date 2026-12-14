@@ -1,9 +1,9 @@
 <?php
-/**
- * customer/waste.php - Jual Sampah.
- * Tarif dapat dilihat siapa saja. Formulir pengajuan dan daftar status hanya untuk Customer yang login.
- * Perkiraan harga di layar hanya bantuan tampilan (public/js/waste.js); harga resmi dihitung ulang di server.
- */
+
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user       = current_user();                       // boleh null: halaman ini dapat dilihat tanpa login

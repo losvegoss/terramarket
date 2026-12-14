@@ -1,11 +1,4 @@
 <?php
-/**
- * api/order.php
- *
- * Endpoint AJAX pesanan.
- *  - checkout      : Customer membuat pesanan dari keranjang (multipart, karena ada bukti pembayaran).
- *  - update_status : Admin mengubah status pesanan.
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 
@@ -21,7 +14,6 @@ switch ($action) {
             json_fail('Akses ditolak.', 403);
         }
 
-        // Data penerima divalidasi di server. Alamat diketik setiap checkout (tidak disimpan di profil).
         $recipient = input_str($in, 'recipient_name', 100);
         $phone     = normalize_phone(input_str($in, 'recipient_phone', 30));
         $address   = input_str($in, 'shipping_address', 500, true);
@@ -35,7 +27,6 @@ switch ($action) {
             json_fail($error, 422);
         }
 
-        // Bukti pembayaran wajib untuk transfer/e-wallet, tidak diperlukan untuk COD.
         $proof = null;
         if ($method !== 'cod') {
             if (!has_uploaded_file('proof')) {
@@ -47,7 +38,6 @@ switch ($action) {
         try {
             $orderId = order_create($user['id'], $user['name'], $recipient, $phone, $address, $method, $proof);
         } catch (Throwable $e) {
-            // Pesanan gagal dibuat: hapus file bukti yang terlanjur tersimpan agar tidak menjadi file yatim.
             delete_uploaded_file('payments', $proof);
             throw $e;
         }

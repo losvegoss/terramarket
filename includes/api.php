@@ -1,12 +1,4 @@
 <?php
-/**
- * includes/api.php
- *
- * Fungsi bantu untuk endpoint AJAX (folder api/). Semua endpoint membalas JSON dengan format tetap:
- *   { "success": true|false, "message": "...", "data": ... }
- */
-
-/** Mengirim respons JSON lalu menghentikan script. */
 function json_response(bool $success, string $message, $data = null, int $status = 200): never
 {
     http_response_code($status);
@@ -26,10 +18,6 @@ function json_fail(string $message, int $status = 400, $data = null): never
     json_response(false, $message, $data, $status);
 }
 
-/**
- * Membaca input request. Mendukung body JSON (Content-Type: application/json)
- * maupun form biasa/multipart ($_POST), karena upload file harus memakai multipart.
- */
 function api_input(): array
 {
     static $cache = null;
@@ -48,7 +36,7 @@ function api_input(): array
     return $cache = $_POST;
 }
 
-/** Mengambil integer dari input dengan batas; null jika tidak ada / tidak valid. */
+
 function input_int(array $in, string $key, int $min = 1, int $max = PHP_INT_MAX): ?int
 {
     if (!isset($in[$key]) || is_array($in[$key]) || is_bool($in[$key])) {
@@ -58,13 +46,13 @@ function input_int(array $in, string $key, int $min = 1, int $max = PHP_INT_MAX)
     return $v === false ? null : $v;
 }
 
-/** Mengambil teks yang sudah dibersihkan dari input. */
+
 function input_str(array $in, string $key, int $max = 255, bool $multiline = false): string
 {
     return clean_text($in[$key] ?? '', $max, $multiline);
 }
 
-/** Memastikan metode HTTP sesuai; selain itu balas 405. */
+
 function api_require_method(string ...$methods): void
 {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -74,7 +62,7 @@ function api_require_method(string ...$methods): void
     }
 }
 
-/** Memastikan token CSRF valid; selain itu balas 419. */
+
 function api_require_csrf(): void
 {
     if (!csrf_verify(csrf_token_from_request())) {
@@ -82,7 +70,7 @@ function api_require_csrf(): void
     }
 }
 
-/** Autentikasi: harus sudah login (401 jika belum). Role dibaca dari database, bukan dari request. */
+
 function api_require_login(): array
 {
     $user = current_user();
@@ -92,7 +80,7 @@ function api_require_login(): array
     return $user;
 }
 
-/** Otorisasi: hanya Customer (403 untuk role lain). */
+
 function api_require_customer(): array
 {
     $user = api_require_login();
@@ -102,7 +90,7 @@ function api_require_customer(): array
     return $user;
 }
 
-/** Otorisasi: hanya Admin (403 untuk role lain). */
+
 function api_require_admin(): array
 {
     $user = api_require_login();

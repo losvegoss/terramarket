@@ -1,8 +1,4 @@
 <?php
-/**
- * index.php - Homepage TerraMarket.
- * Bagian: hero, kategori, produk unggulan, produk terbaru, ajakan jual sampah, tentang TerraMarket.
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $pageTitle   = 'Beranda';

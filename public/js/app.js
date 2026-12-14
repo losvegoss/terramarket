@@ -1,9 +1,9 @@
-/*
- * TerraMarket - app.js (dimuat di semua halaman)
- * Isi: helper umum (TM), toast, dialog konfirmasi/alasan, pengiriman form via Fetch API (JSON),
- * tombol aksi admin (data-api), dan perilaku navbar.
- * Keamanan: teks dari server selalu dimasukkan lewat textContent (bukan innerHTML) sehingga aman dari XSS.
- */
+
+
+
+
+
+
 (function () {
     'use strict';
 
@@ -20,7 +20,7 @@
     TM.url = function (path) { return TM.baseUrl + '/' + String(path).replace(/^\/+/, ''); };
     TM.rupiah = function (n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); };
 
-    /* ------------------------------ Toast ------------------------------ */
+
     TM.toast = function (message, type, timeout) {
         var wrap = document.getElementById('toast-wrap');
         if (!wrap || !message) { return; }
@@ -48,17 +48,17 @@
         window.setTimeout(remove, timeout || (type === 'error' ? 6000 : 4000));
     };
 
-    /** Menyimpan toast untuk ditampilkan setelah halaman berpindah/dimuat ulang. */
+
     TM.toastLater = function (message, type) {
-        try { window.sessionStorage.setItem(TOAST_KEY, JSON.stringify({ message: message, type: type || 'info' })); } catch (e) { /* abaikan */ }
+        try { window.sessionStorage.setItem(TOAST_KEY, JSON.stringify({ message: message, type: type || 'info' })); } catch (e) {  }
     };
 
-    /* ------------------------------ Fetch API (JSON) ------------------------------ */
-    /**
-     * Mengirim POST ke endpoint api/*.php dan mengembalikan respons JSON { success, message, data, status }.
-     * payload berupa FormData (untuk upload file) atau object biasa (dikirim sebagai JSON).
-     * Token CSRF dikirim lewat header X-CSRF-Token.
-     */
+
+
+
+
+
+
     TM.api = function (path, payload) {
         var opts = {
             method: 'POST',
@@ -84,7 +84,7 @@
         });
     };
 
-    /** Penanganan umum: belum login (401) -> arahkan ke halaman login. */
+
     TM.afterApi = function (body) {
         if (body.status === 401 && body.data && body.data.redirect) {
             TM.toastLater(body.message || 'Silakan login terlebih dahulu.', 'error');
@@ -94,11 +94,11 @@
         return body;
     };
 
-    /* ------------------------------ Dialog ------------------------------ */
-    /**
-     * Dialog konfirmasi / input alasan berbasis <dialog>.
-     * opts: { message, prompt: boolean, okLabel }. Mengembalikan Promise<boolean|string|null>.
-     */
+
+
+
+
+
     TM.dialog = function (opts) {
         return new Promise(function (resolve) {
             var dlg = document.createElement('dialog');
@@ -180,7 +180,7 @@
     TM.confirm = function (message) { return TM.dialog({ message: message, prompt: false }); };
     TM.prompt = function (message) { return TM.dialog({ message: message, prompt: true }); };
 
-    /* ------------------------------ Form AJAX: <form data-ajax="api/xxx.php"> ------------------------------ */
+
     function formToPayload(form) {
         // Form yang memiliki input file harus dikirim sebagai multipart (FormData); selain itu dikirim sebagai JSON.
         if (form.querySelector('input[type="file"]')) {
@@ -228,7 +228,7 @@
         });
     });
 
-    /* ------------------------------ Tombol aksi: <button data-api data-action data-payload> ------------------------------ */
+
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('[data-api]') : null;
         if (!btn || btn.disabled) { return; }
@@ -269,7 +269,7 @@
         });
     });
 
-    /* ------------------------------ Navbar ------------------------------ */
+
     document.addEventListener('click', function (ev) {
         var toggle = ev.target.closest ? ev.target.closest('[data-nav-toggle]') : null;
         if (toggle) {
@@ -291,7 +291,7 @@
         }
     });
 
-    /* ------------------------------ Tampilkan toast tertunda & flash dari server ------------------------------ */
+
     function showInitialToasts() {
         var flash = document.getElementById('flash-data');
         if (flash) { TM.toast(flash.getAttribute('data-message'), flash.getAttribute('data-type') || 'info'); }
@@ -302,7 +302,7 @@
                 var t = JSON.parse(raw);
                 if (t && t.message) { TM.toast(t.message, t.type || 'info'); }
             }
-        } catch (e) { /* abaikan */ }
+        } catch (e) {  }
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', showInitialToasts);

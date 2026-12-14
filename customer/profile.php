@@ -1,8 +1,8 @@
 <?php
-/**
- * customer/profile.php - Profil Customer: ubah nama, nomor telepon, dan password.
- * Email tidak dapat diubah. Perubahan diproses di api/auth.php.
- */
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = require_customer();

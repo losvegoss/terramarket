@@ -1,8 +1,8 @@
-/*
- * TerraMarket - notifications.js
- * Memuat daftar notifikasi dari api/notification.php (GET, JSON) dengan tombol "Muat lebih banyak".
- * Semua teks dimasukkan dengan textContent sehingga aman dari XSS.
- */
+
+
+
+
+
 (function () {
     'use strict';
 

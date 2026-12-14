@@ -1,7 +1,4 @@
 <?php
-/**
- * register.php - Registrasi akun Customer (Admin tidak dapat mendaftar lewat website).
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $current = current_user();

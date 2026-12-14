@@ -1,8 +1,4 @@
 <?php
-/**
- * product-detail.php - Detail satu produk (hanya produk aktif).
- * Customer tidak melihat jumlah stok, hanya status "Tersedia" atau "Stok Habis".
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $id      = get_int('id', 0, 1);
@@ -40,7 +36,7 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="detail-desc">
                     <h2>Deskripsi</h2>
-                    <!-- nl2br(e(...)): teks di-escape dulu, baru baris baru diubah menjadi <br>. Aman dari XSS. -->
+
                     <p><?= nl2br(e($product['description'])) ?></p>
                 </div>
 

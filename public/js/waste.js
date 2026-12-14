@@ -1,8 +1,8 @@
-/*
- * TerraMarket - waste.js
- * Perkiraan harga penjualan sampah (berat x tarif per kg) sebagai bantuan tampilan saja.
- * Harga resmi dihitung ulang oleh server (includes/waste.php) dan tidak pernah diambil dari browser.
- */
+
+
+
+
+
 (function () {
     'use strict';
 

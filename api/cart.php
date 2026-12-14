@@ -1,16 +1,9 @@
 <?php
-/**
- * api/cart.php
- *
- * Endpoint AJAX keranjang: add, update, remove. Hanya untuk Customer yang sudah login.
- * Setiap respons sukses menyertakan ringkasan keranjang terbaru (subtotal, total, jumlah barang)
- * yang dihitung server sehingga tampilan di browser selalu sama dengan data di database.
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 api_require_method('POST');
-$user = api_require_customer();   // autentikasi + otorisasi (Admin tidak punya keranjang)
+$user = api_require_customer(); 
 api_require_csrf();
 $in     = api_input();
 $action = input_str($in, 'action', 40);

@@ -1,9 +1,4 @@
 <?php
-/**
- * admin/payments.php - Verifikasi pembayaran: daftar pembayaran, bukti transfer/e-wallet (tampil langsung,
- * dapat dibuka ukuran penuh dan diunduh), serta tombol setujui / tolak. Pesanan COD dikonfirmasi di sini juga.
- * Gambar bukti dilayani oleh api/file.php yang memeriksa bahwa pengguna adalah Admin.
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
@@ -34,7 +29,6 @@ $st = db()->prepare('SELECT COUNT(*)' . $from . $whereSql);
 $st->execute($params);
 $pg = paginate((int) $st->fetchColumn(), get_int('page'), (int) cfg('per_page_admin'));
 
-// Pembayaran yang menunggu verifikasi ditampilkan paling atas.
 $sql = 'SELECT p.id, p.order_id, p.method, p.amount, p.proof_file, p.status, p.admin_note, p.created_at, '
      . 'u.name AS customer_name, o.status AS order_status'
      . $from . $whereSql

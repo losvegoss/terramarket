@@ -1,15 +1,10 @@
 <?php
-/**
- * admin/product-form.php - Form tambah / ubah produk (satu gambar per produk).
- * Penyimpanan diproses oleh api/product.php (aksi "save") lewat AJAX multipart.
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
 $product = null;
 if (isset($_GET['id'])) {
-    // ?id= ada: mode ubah. Id tidak valid / tidak ditemukan -> 404.
     $id      = get_int('id', 0, 1);
     $product = $id > 0 ? product_find($id, false) : null;
     if ($product === null) {
@@ -18,7 +13,6 @@ if (isset($_GET['id'])) {
 }
 $isEdit = $product !== null;
 
-// Nilai awal form (saat tambah: default kosong, aktif).
 $v = $product ?? ['name' => '', 'category_id' => 0, 'price' => '', 'stock' => '', 'description' => '', 'is_active' => 1, 'is_featured' => 0, 'image' => null];
 
 $pageTitle = $isEdit ? 'Ubah Produk' : 'Tambah Produk';

@@ -1,8 +1,6 @@
-# TerraMarket
+Website toko produk ramah lingkungan. Customer dapat membeli produk hasil daur ulang/upcycling dan menjual sampah terpilah dengan tarif tetap per kilogram. Seluruh produk dikelola langsung oleh TerraMarket (tidak ada penjual pihak ketiga).
 
-Website toko produk ramah lingkungan berbasis konsep **ekonomi sirkular**. Customer dapat membeli produk hasil daur ulang/upcycling **dan** menjual sampah terpilah dengan tarif tetap per kilogram. Seluruh produk dikelola langsung oleh TerraMarket (tidak ada penjual pihak ketiga).
-
-Proyek ini dibuat untuk dijalankan di **XAMPP (Windows)** dan dirancang agar dapat diuji manual, termasuk dengan Burp Suite dan checklist OWASP Top 10:2025.
+Proyek ini dibuat untuk dijalankan di XAMPP (Windows) dan dirancang agar dapat diuji manual, termasuk dengan Burp Suite dan checklist OWASP Top 10:2025.
 
 ---
 
@@ -14,7 +12,7 @@ Proyek ini dibuat untuk dijalankan di **XAMPP (Windows)** dan dirancang agar dap
 | Email / username Admin | **`admin@terramarket.com`** |
 | Password Admin | **`TerraAdmin#2026`** |
 
-Password di database disimpan sebagai hash bcrypt (`password_hash`), bukan teks asli. Segera ganti jika dipakai di luar lingkungan belajar. Akun Customer dibuat sendiri lewat halaman **Daftar**.
+Password di database disimpan sebagai hash bcrypt (`password_hash`), bukan teks asli. Segera ganti jika dipakai di luar lingkungan belajar. Akun Customer dibuat sendiri lewat halaman Daftar.
 
 ---
 

@@ -1,10 +1,4 @@
 <?php
-/**
- * includes/footer.php
- *
- * Penutup halaman publik/Customer: footer, wadah flash message untuk toast, dan pemuatan JavaScript.
- * Halaman dapat mengisi $pageScripts (mis. ['cart.js']) untuk memuat JavaScript tambahan.
- */
 $pageScripts = $pageScripts ?? [];
 ?>
 </main>

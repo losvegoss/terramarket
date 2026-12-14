@@ -1,13 +1,4 @@
 <?php
-/**
- * includes/cart.php
- *
- * Logika keranjang belanja. Keranjang disimpan di tabel cart_items (bukan di session/cookie),
- * sehingga isinya tetap ada setelah Customer logout atau menutup browser.
- * Harga TIDAK pernah diterima dari browser: selalu dibaca dari tabel products.
- */
-
-/** Isi keranjang satu Customer, lengkap dengan harga dan stok terkini dari tabel products. */
 function cart_items_for_user(int $userId): array
 {
     $sql = 'SELECT ci.id AS item_id, ci.quantity, p.id AS product_id, p.name, p.price, p.stock, p.image, p.is_active '
@@ -18,7 +9,7 @@ function cart_items_for_user(int $userId): array
     return $st->fetchAll();
 }
 
-/** Total jumlah barang di keranjang (untuk angka di navbar). */
+
 function cart_count(int $userId): int
 {
     $st = db()->prepare('SELECT COALESCE(SUM(quantity), 0) FROM cart_items WHERE user_id = ?');
@@ -26,10 +17,6 @@ function cart_count(int $userId): int
     return (int) $st->fetchColumn();
 }
 
-/**
- * Ringkasan keranjang untuk respons AJAX: subtotal per baris, total harga, dan jumlah barang.
- * Semua angka dihitung ulang di server dari data database.
- */
 function cart_payload(int $userId): array
 {
     $lines = [];
@@ -48,10 +35,6 @@ function cart_payload(int $userId): array
     return ['lines' => $lines, 'total' => $total, 'count' => $count];
 }
 
-/**
- * Menambah produk ke keranjang. Produk yang sama digabung menjadi satu baris (jumlah bertambah),
- * dan jumlah akhir tidak boleh melebihi stok yang tersedia.
- */
 function cart_add(int $userId, int $productId, int $quantity): void
 {
     if ($quantity < 1 || $quantity > 99) {
@@ -73,7 +56,6 @@ function cart_add(int $userId, int $productId, int $quantity): void
         throw new AppException('Jumlah di keranjang tidak boleh melebihi stok yang tersedia.');
     }
 
-    // UPSERT: kolom (user_id, product_id) bersifat UNIQUE, jadi baris yang sudah ada diperbarui, bukan diduplikasi.
     $st = db()->prepare(
         'INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?) '
         . 'ON DUPLICATE KEY UPDATE quantity = ?'
@@ -81,11 +63,6 @@ function cart_add(int $userId, int $productId, int $quantity): void
     $st->execute([$userId, $productId, $newQty, $newQty]);
 }
 
-/**
- * Mengubah jumlah satu baris keranjang.
- * Kondisi "ci.user_id = ?" memastikan Customer hanya dapat mengubah baris keranjang miliknya sendiri
- * walaupun ia mengirim item_id milik orang lain (pencegahan IDOR / Broken Access Control).
- */
 function cart_update_quantity(int $userId, int $itemId, int $quantity): void
 {
     $st = db()->prepare(
@@ -107,7 +84,6 @@ function cart_update_quantity(int $userId, int $itemId, int $quantity): void
     $st->execute([$quantity, $itemId, $userId]);
 }
 
-/** Menghapus satu baris keranjang milik Customer yang sedang login. */
 function cart_remove(int $userId, int $itemId): void
 {
     $st = db()->prepare('DELETE FROM cart_items WHERE id = ? AND user_id = ?');

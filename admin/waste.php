@@ -1,9 +1,4 @@
 <?php
-/**
- * admin/waste.php - Pengajuan penjualan sampah: pencarian, filter status & kategori, pagination, foto,
- * serta tombol setujui / tolak. Admin TIDAK dapat mengubah harga atau tarif; harga dihitung otomatis.
- * Foto dilayani oleh api/file.php (khusus Admin atau pemilik pengajuan).
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
@@ -11,7 +6,6 @@ require_admin();
 $q      = get_str('q', 100);
 $status = get_choice('status', WASTE_STATUSES, '');
 
-// Filter kategori: hanya id yang benar-benar ada di tabel waste_categories yang diterima.
 $validCatIds = array_map(static fn($c) => (int) $c['id'], get_waste_categories());
 $catId       = get_int('kategori', 0, 1);
 $catId       = in_array($catId, $validCatIds, true) ? $catId : 0;

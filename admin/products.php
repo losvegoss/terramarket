@@ -1,8 +1,4 @@
 <?php
-/**
- * admin/products.php - Daftar produk untuk Admin: cari, filter kategori, pagination, serta aksi
- * ubah / aktif-nonaktif / hapus. Aksi dijalankan lewat AJAX ke api/product.php.
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
@@ -12,7 +8,6 @@ $slug       = get_str('kategori', 60);
 $categoryId = $slug !== '' ? category_id_from_slug($slug) : null;
 $slug       = $categoryId !== null ? $slug : '';
 
-// onlyActive = false: Admin melihat juga produk yang dinonaktifkan.
 $pg       = paginate(catalog_count($categoryId, $q, false), get_int('page'), (int) cfg('per_page_admin'));
 $products = catalog_list($categoryId, $q, false, $pg['per_page'], $pg['offset']);
 

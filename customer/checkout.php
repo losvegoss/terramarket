@@ -1,8 +1,8 @@
 <?php
-/**
- * customer/checkout.php - Halaman checkout: ringkasan pesanan, alamat penerima, dan metode pembayaran.
- * Jumlah produk tidak dapat diubah di sini (ubah lewat keranjang). Pembuatan pesanan terjadi di api/order.php.
- */
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user  = require_customer();

@@ -1,10 +1,4 @@
 <?php
-/**
- * includes/sidebar.php
- *
- * Sidebar navigasi Admin. Di-include oleh admin_header.php.
- * Item "Logout" memakai form POST + token CSRF agar tidak bisa dipicu dari situs lain.
- */
 $adminMenu = [
     'dashboard'     => ['Dashboard', 'admin/dashboard.php'],
     'products'      => ['Produk', 'admin/products.php'],

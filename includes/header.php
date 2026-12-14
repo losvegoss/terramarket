@@ -1,15 +1,8 @@
 <?php
-/**
- * includes/header.php
- *
- * Kerangka bagian atas halaman publik dan Customer: <head>, navbar horizontal, dan pembuka <main>.
- * Variabel yang dapat disiapkan halaman sebelum meng-include file ini:
- *   $pageTitle (judul), $activeNav (menu aktif: home|products|waste|about), $bodyClass (kelas tambahan).
- */
 $user      = current_user();
 $isCustomer = $user !== null && $user['role'] === 'customer';
 $cartCount = $isCustomer ? cart_count($user['id']) : 0;
-$flash     = flash_pull();                       // pesan satu kali tampil dari redirect sebelumnya
+$flash     = flash_pull();                       
 $pageTitle = $pageTitle ?? 'Toko Produk Ramah Lingkungan';
 $activeNav = $activeNav ?? '';
 $bodyClass = $bodyClass ?? '';

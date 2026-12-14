@@ -1,3 +1,1 @@
-# Folder internal. Seluruh akses langsung dari browser ditolak.
-# PHP tetap bisa membaca file ini melalui require/include (akses file sistem, bukan HTTP).
 Require all denied

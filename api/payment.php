@@ -1,11 +1,4 @@
 <?php
-/**
- * api/payment.php
- *
- * Endpoint AJAX verifikasi pembayaran - HANYA Admin.
- *  - approve : menyetujui bukti transfer/e-wallet atau mengonfirmasi pesanan COD (stok dikurangi di sini).
- *  - reject  : menolak dengan alasan wajib; pesanan menjadi "Dibatalkan" dan Customer diberi notifikasi.
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 

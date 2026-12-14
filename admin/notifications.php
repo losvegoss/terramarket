@@ -1,8 +1,4 @@
 <?php
-/**
- * admin/notifications.php - Notifikasi Admin (pesanan baru, pengajuan sampah baru, dll.).
- * Data dimuat lewat AJAX dari api/notification.php (public/js/notifications.js).
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();

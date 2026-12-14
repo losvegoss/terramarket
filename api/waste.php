@@ -1,13 +1,4 @@
 <?php
-/**
- * api/waste.php
- *
- * Endpoint AJAX penjualan sampah.
- *  - submit  : Customer mengirim pengajuan (multipart: ada foto JPG).
- *  - approve : Admin menyetujui (status otomatis menjadi "Selesai").
- *  - reject  : Admin menolak dengan alasan wajib.
- * Tidak ada aksi untuk mengubah harga atau tarif: harga selalu dihitung otomatis oleh sistem.
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 
@@ -40,12 +31,11 @@ switch ($action) {
             json_fail('Foto sampah wajib diunggah.', 422);
         }
 
-        // Foto hanya JPG/JPEG, divalidasi di server (ekstensi, tipe asli, dan isi gambar).
         $photo = save_uploaded_image($_FILES['photo'], UPLOAD_JPEG_ONLY, (int) cfg('max_waste_photo_bytes'), 'waste');
         try {
             $id = waste_submit($user['id'], $user['name'], $categoryId, $description, $weight, $photo);
         } catch (Throwable $e) {
-            delete_uploaded_file('waste', $photo);   // jangan tinggalkan file yatim jika database gagal
+            delete_uploaded_file('waste', $photo);  
             throw $e;
         }
         json_ok('Pengajuan sampah berhasil dikirim dan menunggu verifikasi.', ['id' => $id, 'redirect' => url('customer/waste.php')]);

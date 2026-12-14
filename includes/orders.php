@@ -1,24 +1,4 @@
 <?php
-/**
- * includes/orders.php
- *
- * Logika bisnis pesanan dan pembayaran: checkout, verifikasi pembayaran, pengurangan stok,
- * dan perubahan status. Setiap proses yang mengubah lebih dari satu tabel dibungkus TRANSAKSI database:
- * semua langkah berhasil bersama-sama, atau dibatalkan seluruhnya (rollback) jika ada yang gagal.
- */
-
-/* ------------------------------------------------------------------
- * Checkout (Customer)
- * ------------------------------------------------------------------ */
-
-/**
- * Membuat pesanan dari isi keranjang.
- *  - Harga dan total dihitung ulang dari database (bukan dari browser).
- *  - Stok diperiksa ulang, tetapi BELUM dikurangi; stok baru berkurang saat Admin memverifikasi pembayaran / mengonfirmasi COD.
- *  - Pesanan, isi pesanan, pembayaran, pengosongan keranjang, dan notifikasi dibuat dalam satu transaksi.
- *
- * @return int id pesanan baru
- */
 function order_create(int $userId, string $customerName, string $recipientName, string $recipientPhone,
                       string $address, string $method, ?string $proofFile): int
 {
@@ -29,8 +9,6 @@ function order_create(int $userId, string $customerName, string $recipientName, 
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        // Mengunci baris keranjang Customer ini. Jika tombol checkout ditekan dua kali (atau request diulang),
-        // request kedua menunggu sampai yang pertama selesai, lalu mendapati keranjang sudah kosong.
         $st = $pdo->prepare('SELECT id FROM cart_items WHERE user_id = ? FOR UPDATE');
         $st->execute([$userId]);
 
@@ -71,7 +49,6 @@ function order_create(int $userId, string $customerName, string $recipientName, 
         $st->execute([$userId, $recipientName, $recipientPhone, $address, $method, $total, ORDER_PENDING]);
         $orderId = (int) $pdo->lastInsertId();
 
-        // Salin nama dan harga ke order_items (snapshot) agar riwayat tidak berubah jika produk diedit nanti.
         $st = $pdo->prepare(
             'INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)'
         );
@@ -79,11 +56,9 @@ function order_create(int $userId, string $customerName, string $recipientName, 
             $st->execute([$orderId, $it['product_id'], $it['name'], $it['price'], $it['quantity'], $it['subtotal']]);
         }
 
-        // Catatan pembayaran. COD tidak memiliki bukti (proof_file = NULL) dan menunggu konfirmasi Admin.
         $st = $pdo->prepare('INSERT INTO payments (order_id, method, amount, proof_file, status) VALUES (?, ?, ?, ?, ?)');
         $st->execute([$orderId, $method, $total, $proofFile, PAY_PENDING]);
 
-        // Keranjang dikosongkan karena seluruh isinya sudah menjadi pesanan.
         $st = $pdo->prepare('DELETE FROM cart_items WHERE user_id = ?');
         $st->execute([$userId]);
 
@@ -100,15 +75,6 @@ function order_create(int $userId, string $customerName, string $recipientName, 
     }
 }
 
-/* ------------------------------------------------------------------
- * Fungsi internal untuk Admin
- * ------------------------------------------------------------------ */
-
-/**
- * Mengunci baris pesanan + pembayarannya (SELECT ... FOR UPDATE) lalu mengembalikan datanya.
- * Dua Admin yang menekan tombol bersamaan akan berjalan bergantian, bukan saling menimpa.
- * HARUS dipanggil di dalam transaksi.
- */
 function order_lock(int $orderId): array
 {
     $st = db()->prepare(
@@ -124,12 +90,6 @@ function order_lock(int $orderId): array
     return $row;
 }
 
-/**
- * Mengurangi stok seluruh item pesanan secara aman.
- *  1. Baris produk dikunci (FOR UPDATE) dengan urutan id yang sama selalu (menghindari deadlock).
- *  2. Stok dicek lagi setelah terkunci, sehingga dua transaksi yang berebut stok terakhir tidak bisa lolos bersamaan.
- *  3. UPDATE memakai syarat "stock >= jumlah" sebagai pengaman terakhir; stok tidak mungkin negatif.
- */
 function order_stock_deduct(int $orderId): void
 {
     $pdo = db();
@@ -176,7 +136,6 @@ function order_stock_deduct(int $orderId): void
     }
 }
 
-/** Mengembalikan stok item pesanan (dipakai saat pesanan yang stoknya sudah dikurangi dibatalkan). */
 function order_stock_restore(int $orderId): void
 {
     $pdo = db();
@@ -188,14 +147,6 @@ function order_stock_restore(int $orderId): void
     }
 }
 
-/* ------------------------------------------------------------------
- * Verifikasi pembayaran (Admin)
- * ------------------------------------------------------------------ */
-
-/**
- * Menyetujui pembayaran transfer/e-wallet ATAU mengonfirmasi pesanan COD.
- * Hasilnya sama: stok dikurangi, pembayaran ditandai terverifikasi, status pesanan menjadi "Diproses".
- */
 function order_approve_payment(int $orderId, int $adminId): void
 {
     $pdo = db();
@@ -227,12 +178,6 @@ function order_approve_payment(int $orderId, int $adminId): void
     }
 }
 
-/**
- * Menolak pembayaran (atau menolak konfirmasi COD) dengan alasan wajib.
- * Karena stok belum pernah dikurangi untuk pesanan ini dan Customer tidak dapat mengirim ulang bukti,
- * pesanan otomatis menjadi "Dibatalkan". Customer menerima notifikasi berisi alasan penolakan
- * dan dapat membuat pesanan baru.
- */
 function order_reject_payment(int $orderId, int $adminId, string $note): void
 {
     if (mb_strlen($note) < 3) {
@@ -262,16 +207,6 @@ function order_reject_payment(int $orderId, int $adminId, string $note): void
     }
 }
 
-/* ------------------------------------------------------------------
- * Perubahan status pesanan (Admin)
- * ------------------------------------------------------------------ */
-
-/**
- * Mengubah status pesanan sesuai aturan di ORDER_TRANSITIONS.
- * Dari "Menunggu Pembayaran" Admin tidak boleh langsung memilih "Diproses" (harus lewat verifikasi
- * pembayaran) supaya tidak ada pesanan terproses tanpa pembayaran dan tanpa pengurangan stok.
- * Pembatalan pesanan yang stoknya sudah dikurangi akan mengembalikan stok.
- */
 function order_change_status(int $orderId, string $newStatus, int $adminId, string $note = ''): void
 {
     if (!in_array($newStatus, ORDER_STATUSES, true)) {
@@ -315,11 +250,6 @@ function order_change_status(int $orderId, string $newStatus, int $adminId, stri
     }
 }
 
-/* ------------------------------------------------------------------
- * Query baca (dipakai halaman Customer dan Admin)
- * ------------------------------------------------------------------ */
-
-/** Jumlah pesanan milik satu Customer. */
 function customer_orders_count(int $userId): int
 {
     $st = db()->prepare('SELECT COUNT(*) FROM orders WHERE user_id = ?');
@@ -327,7 +257,6 @@ function customer_orders_count(int $userId): int
     return (int) $st->fetchColumn();
 }
 
-/** Daftar pesanan milik satu Customer. Filter user_id memastikan Customer hanya melihat pesanannya sendiri. */
 function customer_orders_list(int $userId, int $limit, int $offset): array
 {
     $sql = 'SELECT id, total_amount, status, created_at FROM orders WHERE user_id = ? '
@@ -337,7 +266,6 @@ function customer_orders_list(int $userId, int $limit, int $offset): array
     return $st->fetchAll();
 }
 
-/** Item dari beberapa pesanan sekaligus, dikelompokkan per id pesanan. */
 function order_items_grouped(array $orderIds): array
 {
     if (!$orderIds) {

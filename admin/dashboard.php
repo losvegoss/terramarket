@@ -1,17 +1,12 @@
 <?php
-/**
- * admin/dashboard.php - Dashboard Admin sederhana: jumlah data dan ringkasan terbaru (tanpa grafik).
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
-
-require_admin();   // hanya role admin (dibaca dari database); Customer mendapat 403
+require_admin();
 
 $pdo = db();
 $productCount = (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
 $orderCount   = (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn();
 $wasteCount   = (int) $pdo->query('SELECT COUNT(*) FROM waste_submissions')->fetchColumn();
 
-// Petunjuk pekerjaan yang menunggu tindakan Admin.
 $pendingOrders = (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'Menunggu Pembayaran'")->fetchColumn();
 $pendingWaste  = (int) $pdo->query("SELECT COUNT(*) FROM waste_submissions WHERE status = 'Menunggu Verifikasi'")->fetchColumn();
 

@@ -1,22 +1,15 @@
 <?php
-/**
- * login.php - Satu halaman login untuk Customer dan Admin.
- * Role ditentukan server dari database (lihat api/auth.php); halaman ini hanya menampilkan form.
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
-// Pengguna yang sudah login tidak perlu melihat form login lagi.
 $current = current_user();
 if ($current !== null) {
     redirect($current['role'] === 'admin' ? 'admin/dashboard.php' : 'index.php');
 }
 
-// Setelah logout, logout.php mengarahkan ke sini dengan ?logout=1 supaya toast konfirmasi tampil.
 if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     flash_set('success', 'Anda telah logout.');
 }
 
-// Tujuan setelah login (mis. halaman yang tadi dibuka). Divalidasi agar bukan open redirect.
 $next = safe_next(isset($_GET['next']) && is_string($_GET['next']) ? $_GET['next'] : null, 'index.php');
 
 $pageTitle   = 'Login';

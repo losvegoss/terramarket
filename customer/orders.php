@@ -1,10 +1,10 @@
 <?php
-/**
- * customer/orders.php - Riwayat pesanan Customer.
- * Menampilkan ID pesanan, produk, kuantitas, total, dan status. Metode pembayaran dan bukti pembayaran
- * sengaja tidak ditampilkan di halaman ini.
- * Query memakai user_id dari session sehingga Customer hanya dapat melihat pesanannya sendiri.
- */
+
+
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user   = require_customer();

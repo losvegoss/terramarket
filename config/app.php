@@ -1,13 +1,13 @@
 <?php
-/**
- * config/app.php
- *
- * Pengaturan umum aplikasi TerraMarket. File ini hanya mengembalikan sebuah array;
- * nilai diambil di seluruh aplikasi melalui fungsi cfg('nama_kunci') (lihat includes/functions.php).
- *
- * Informasi rekening / e-wallet di bawah ini adalah DATA CONTOH (dummy) sesuai kebutuhan tugas,
- * disimpan di sini sebagai konfigurasi tetap, bukan di database dan bukan dari halaman Admin.
- */
+
+
+
+
+
+
+
+
+
 return [
     'app_name' => 'TerraMarket',
     'timezone' => 'Asia/Jakarta',

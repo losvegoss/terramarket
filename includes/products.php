@@ -1,12 +1,4 @@
 <?php
-/**
- * includes/products.php
- *
- * Operasi database untuk kategori dan produk: pencarian katalog, detail produk, serta
- * tambah/ubah/hapus produk oleh Admin. Semua query memakai prepared statement.
- */
-
-/** Daftar 4 kategori permanen (di-cache selama satu request). */
 function get_categories(): array
 {
     static $cache = null;
@@ -16,7 +8,6 @@ function get_categories(): array
     return $cache;
 }
 
-/** Mencari id kategori dari slug di URL. Null jika slug tidak dikenal (parameter divalidasi dengan whitelist dari database). */
 function category_id_from_slug(string $slug): ?int
 {
     foreach (get_categories() as $c) {
@@ -27,7 +18,6 @@ function category_id_from_slug(string $slug): ?int
     return null;
 }
 
-/** Gambar sampul kategori = gambar produk aktif pertama di kategori tersebut. */
 function category_cover_image(int $categoryId): ?string
 {
     $st = db()->prepare('SELECT image FROM products WHERE category_id = ? AND is_active = 1 ORDER BY id LIMIT 1');
@@ -36,10 +26,6 @@ function category_cover_image(int $categoryId): ?string
     return $img === false ? null : (string) $img;
 }
 
-/**
- * Menyusun klausa WHERE katalog dari filter. Kondisi SQL berupa teks tetap;
- * nilai dari pengguna hanya masuk lewat parameter (tanda tanya), tidak pernah digabung ke teks query.
- */
 function catalog_where(?int $categoryId, string $q, bool $onlyActive): array
 {
     $where  = [];
@@ -52,14 +38,12 @@ function catalog_where(?int $categoryId, string $q, bool $onlyActive): array
         $params[] = $categoryId;
     }
     if ($q !== '') {
-        // Karakter | dipakai sebagai karakter escape LIKE (lihat like_escape()).
         $where[]  = "p.name LIKE ? ESCAPE '|'";
         $params[] = '%' . like_escape($q) . '%';
     }
     return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
 }
 
-/** Jumlah produk yang cocok dengan filter. */
 function catalog_count(?int $categoryId, string $q, bool $onlyActive): int
 {
     [$whereSql, $params] = catalog_where($categoryId, $q, $onlyActive);
@@ -68,7 +52,6 @@ function catalog_count(?int $categoryId, string $q, bool $onlyActive): int
     return (int) $st->fetchColumn();
 }
 
-/** Daftar produk untuk satu halaman katalog. $limit dan $offset berasal dari paginate() (integer). */
 function catalog_list(?int $categoryId, string $q, bool $onlyActive, int $limit, int $offset): array
 {
     [$whereSql, $params] = catalog_where($categoryId, $q, $onlyActive);
@@ -81,7 +64,6 @@ function catalog_list(?int $categoryId, string $q, bool $onlyActive, int $limit,
     return $st->fetchAll();
 }
 
-/** Detail satu produk. $onlyActive = true untuk sisi Customer (produk nonaktif dianggap tidak ada). */
 function product_find(int $id, bool $onlyActive = true): ?array
 {
     $sql = 'SELECT p.id, p.category_id, p.name, p.description, p.price, p.stock, p.image, p.is_active, p.is_featured, '
@@ -94,7 +76,6 @@ function product_find(int $id, bool $onlyActive = true): ?array
     return $row ?: null;
 }
 
-/** Produk unggulan (ditandai Admin) yang aktif. */
 function products_featured(int $limit): array
 {
     $sql = 'SELECT p.id, p.name, p.price, p.stock, p.image, c.name AS category_name '
@@ -103,7 +84,6 @@ function products_featured(int $limit): array
     return db()->query($sql)->fetchAll();
 }
 
-/** Produk aktif terbaru. */
 function products_latest(int $limit): array
 {
     $sql = 'SELECT p.id, p.name, p.price, p.stock, p.image, c.name AS category_name '
@@ -112,7 +92,6 @@ function products_latest(int $limit): array
     return db()->query($sql)->fetchAll();
 }
 
-/** Membaca checkbox dari input: "1", "on", "true", true dianggap aktif. */
 function input_flag(array $in, string $key): int
 {
     if (!isset($in[$key]) || is_array($in[$key])) {
@@ -121,13 +100,6 @@ function input_flag(array $in, string $key): int
     return in_array($in[$key], [1, '1', true, 'true', 'on'], true) ? 1 : 0;
 }
 
-/**
- * Menambah (id = null) atau mengubah produk (oleh Admin).
- * Urutan penting: gambar baru di-upload dulu; jika query database gagal, file baru dihapus kembali;
- * gambar lama baru dihapus SETELAH database berhasil diperbarui.
- *
- * @return int id produk
- */
 function product_save(?int $id, array $in, ?array $imageFile): int
 {
     $name = input_str($in, 'name', 150);
@@ -135,7 +107,6 @@ function product_save(?int $id, array $in, ?array $imageFile): int
         throw new AppException('Nama produk minimal 3 karakter.');
     }
 
-    // Kategori harus salah satu dari 4 kategori yang ada di database.
     $categoryId = input_int($in, 'category_id');
     $validIds = array_map(static fn($c) => (int) $c['id'], get_categories());
     if ($categoryId === null || !in_array($categoryId, $validIds, true)) {
@@ -189,7 +160,6 @@ function product_save(?int $id, array $in, ?array $imageFile): int
             $st->execute([$categoryId, $name, $description, $price, $stock, $isFeatured, $newImage ?? $oldImage, $isActive, $id]);
         }
     } catch (Throwable $e) {
-        // Database gagal: buang file yang sudah terlanjur di-upload agar tidak menjadi file yatim.
         delete_uploaded_file('products', $newImage);
         throw $e;
     }
@@ -200,7 +170,6 @@ function product_save(?int $id, array $in, ?array $imageFile): int
     return $id;
 }
 
-/** Menghapus produk beserta file gambarnya. Riwayat pesanan tetap aman karena order_items menyimpan salinan nama/harga. */
 function product_delete(int $id): void
 {
     $product = product_find($id, false);

@@ -1,14 +1,4 @@
 <?php
-/**
- * includes/components.php
- *
- * Potongan tampilan yang dipakai ulang di banyak halaman: halaman error, kartu produk, dan pagination.
- */
-
-/**
- * Menampilkan halaman error lengkap. Sengaja TIDAK memakai database/session pengguna
- * supaya tetap bisa tampil ketika database sedang bermasalah (halaman 500).
- */
 function render_error_page(int $code, string $title, string $message): void
 {
     ?><!DOCTYPE html>
@@ -35,7 +25,6 @@ function render_error_page(int $code, string $title, string $message): void
 <?php
 }
 
-/** Menghentikan request dengan halaman 403/404/500 yang sesuai. */
 function abort_page(int $code): never
 {
     http_response_code($code);
@@ -52,10 +41,6 @@ function abort_page(int $code): never
     exit;
 }
 
-/**
- * Kartu produk untuk katalog dan homepage. Seluruh data dari database di-escape dengan e().
- * Tombol keranjang ditangani oleh public/js/cart.js lewat atribut data-add-to-cart.
- */
 function product_card(array $p): void
 {
     $inStock = (int) $p['stock'] > 0;
@@ -82,10 +67,6 @@ function product_card(array $p): void
     <?php
 }
 
-/**
- * Tautan pagination. $params = filter yang harus dipertahankan (mis. q, kategori, status).
- * Parameter kosong dibuang agar URL tetap bersih.
- */
 function render_pagination(array $pg, array $params = []): string
 {
     if ($pg['pages'] <= 1) {

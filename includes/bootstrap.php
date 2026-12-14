@@ -1,20 +1,6 @@
 <?php
-/**
- * includes/bootstrap.php
- *
- * File pertama yang di-require oleh SETIAP halaman dan endpoint. Tugasnya menyiapkan:
- *  1. penanganan error (error detail ke log, bukan ke layar),
- *  2. pemuatan semua file pendukung,
- *  3. header keamanan,
- *  4. session yang aman.
- * Endpoint di folder api/ harus mendefinisikan IS_API = true SEBELUM memanggil file ini
- * agar error dikirim sebagai JSON, bukan halaman HTML.
- */
-
 define('ROOT_PATH', dirname(__DIR__));
 
-// Jangan pernah menampilkan error PHP ke pengunjung (bisa membocorkan path, query, atau kredensial).
-// Semua error dicatat ke logs/error.log.
 ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
@@ -38,12 +24,6 @@ require_once ROOT_PATH . '/includes/orders.php';
 require_once ROOT_PATH . '/includes/waste.php';
 require_once ROOT_PATH . '/includes/components.php';
 
-/**
- * Penangkap semua exception yang tidak tertangani.
- * - Endpoint API  : balas JSON dengan pesan umum (AppException memakai pesannya sendiri).
- * - Halaman biasa : tampilkan halaman 500 tanpa detail teknis.
- * Detail lengkap selalu ditulis ke log internal.
- */
 set_exception_handler(function (Throwable $e): void {
     $isApp = $e instanceof AppException;
     if (!$isApp) {

@@ -1,10 +1,4 @@
 <?php
-/**
- * api/notification.php
- *
- * Endpoint AJAX daftar notifikasi (GET, hanya membaca sehingga tidak perlu token CSRF).
- * Query notifikasi memakai user_id dari session, jadi setiap pengguna hanya menerima notifikasinya sendiri.
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 

@@ -1,9 +1,4 @@
 <?php
-/**
- * includes/admin_footer.php
- *
- * Penutup halaman Admin: wadah flash message, toast, dan pemuatan JavaScript.
- */
 $pageScripts = $pageScripts ?? [];
 ?>
         </main>

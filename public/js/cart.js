@@ -1,8 +1,8 @@
-/*
- * TerraMarket - cart.js
- * Tombol "Tambah ke keranjang" (katalog, beranda, detail) dan halaman keranjang (ubah jumlah, hapus).
- * Angka subtotal/total yang tampil selalu berasal dari respons server, bukan dihitung ulang di browser.
- */
+
+
+
+
+
 (function () {
     'use strict';
 
@@ -16,7 +16,7 @@
         document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = String(count); });
     }
 
-    /* ---- Tambah ke keranjang ---- */
+
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('[data-add-to-cart]') : null;
         if (!btn || btn.disabled) { return; }
@@ -46,7 +46,7 @@
         });
     });
 
-    /* ---- Tombol + / - pada pengatur jumlah ---- */
+
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('[data-qty-minus],[data-qty-plus]') : null;
         if (!btn) { return; }
@@ -61,7 +61,7 @@
         }
     });
 
-    /* ---- Halaman keranjang: ubah jumlah ---- */
+
     function applyCartPayload(data) {
         setNavCount(data.count);
         document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = TM.rupiah(data.total); });
@@ -97,7 +97,7 @@
             });
     });
 
-    /* ---- Halaman keranjang: hapus produk ---- */
+
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('[data-cart-remove]') : null;
         if (!btn) { return; }

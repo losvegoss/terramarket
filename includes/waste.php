@@ -1,12 +1,4 @@
 <?php
-/**
- * includes/waste.php
- *
- * Logika penjualan sampah: perhitungan harga otomatis, pembuatan pengajuan, dan verifikasi Admin.
- * Tarif ditentukan sistem (tabel waste_categories). Admin tidak dapat mengubah tarif maupun harga.
- */
-
-/** Daftar kategori sampah beserta tarifnya. */
 function get_waste_categories(): array
 {
     static $cache = null;
@@ -16,11 +8,6 @@ function get_waste_categories(): array
     return $cache;
 }
 
-/**
- * Mengubah input berat (mis. "2,5" atau "2.5") menjadi satuan 1/100 kg (integer) agar perhitungan
- * tidak terkena kesalahan pembulatan bilangan desimal. Null jika tidak valid.
- * Rentang yang diterima: 0,01 kg sampai 1000 kg, maksimal 2 angka di belakang koma.
- */
 function waste_parse_weight(string $raw): ?int
 {
     $raw = trim(str_replace(',', '.', $raw));
@@ -31,21 +18,11 @@ function waste_parse_weight(string $raw): ?int
     return ($hundredths >= 1 && $hundredths <= 100000) ? $hundredths : null;
 }
 
-/**
- * Harga = Berat (kg) x Tarif per kg. Contoh: 5 kg plastik -> 500 x 5000 / 100 = Rp25.000.
- * Dihitung di SERVER; angka harga dari browser tidak pernah dipakai.
- */
 function waste_price(int $weightHundredths, int $ratePerKg): int
 {
     return (int) round($weightHundredths * $ratePerKg / 100);
 }
 
-/**
- * Membuat pengajuan penjualan sampah. Tarif dibaca dari database pada saat pengajuan dan disalin ke
- * kolom rate_per_kg supaya harga pengajuan ini tetap walaupun tarif berubah di masa depan.
- *
- * @return int id pengajuan
- */
 function waste_submit(int $userId, string $customerName, int $categoryId, string $description,
                       int $weightHundredths, string $photoFile): int
 {
@@ -68,7 +45,7 @@ function waste_submit(int $userId, string $customerName, int $categoryId, string
         );
         $st->execute([
             $userId, $categoryId, $description,
-            number_format($weightHundredths / 100, 2, '.', ''),   // "5.00" (titik desimal untuk MySQL)
+            number_format($weightHundredths / 100, 2, '.', ''), 
             $rate, $price, $photoFile, WASTE_PENDING,
         ]);
         $id = (int) $pdo->lastInsertId();
@@ -86,11 +63,6 @@ function waste_submit(int $userId, string $customerName, int $categoryId, string
     }
 }
 
-/**
- * Admin menyetujui atau menolak pengajuan. Harga tidak dapat diubah di sini.
- * Persetujuan langsung menyelesaikan proses: status menjadi "Selesai" (sesuai aturan bisnis,
- * tidak ada langkah pembayaran ke Customer). Penolakan wajib disertai alasan.
- */
 function waste_review(int $id, int $adminId, bool $approve, string $note = ''): void
 {
     if (!$approve && mb_strlen($note) < 3) {
@@ -99,7 +71,6 @@ function waste_review(int $id, int $adminId, bool $approve, string $note = ''): 
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        // Kunci baris agar dua Admin tidak memproses pengajuan yang sama secara bersamaan.
         $st = $pdo->prepare(
             'SELECT w.id, w.user_id, w.status, w.total_price, c.name AS category_name '
             . 'FROM waste_submissions w JOIN waste_categories c ON c.id = w.waste_category_id WHERE w.id = ? FOR UPDATE'
@@ -132,11 +103,6 @@ function waste_review(int $id, int $adminId, bool $approve, string $note = ''): 
     }
 }
 
-/* ------------------------------------------------------------------
- * Query baca untuk halaman Customer
- * ------------------------------------------------------------------ */
-
-/** Jumlah pengajuan milik satu Customer. */
 function customer_waste_count(int $userId): int
 {
     $st = db()->prepare('SELECT COUNT(*) FROM waste_submissions WHERE user_id = ?');
@@ -144,7 +110,6 @@ function customer_waste_count(int $userId): int
     return (int) $st->fetchColumn();
 }
 
-/** Daftar pengajuan milik satu Customer (filter user_id mencegah melihat pengajuan orang lain). */
 function customer_waste_list(int $userId, int $limit, int $offset): array
 {
     $sql = 'SELECT w.id, w.weight_kg, w.total_price, w.status, w.admin_note, w.created_at, c.name AS category_name '

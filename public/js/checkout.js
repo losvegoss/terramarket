@@ -1,9 +1,9 @@
-/*
- * TerraMarket - checkout.js
- * Menampilkan panel informasi pembayaran sesuai metode yang dipilih, dan kolom unggah bukti
- * hanya untuk Transfer Bank / E-Wallet (COD tidak memerlukan bukti).
- * Validasi sebenarnya tetap dilakukan di server (api/order.php).
- */
+
+
+
+
+
+
 (function () {
     'use strict';
 

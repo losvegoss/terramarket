@@ -1,22 +1,15 @@
 <?php
-/**
- * api/product.php
- *
- * Endpoint AJAX pengelolaan produk (CRUD) - HANYA Admin.
- * Aksi: save (tambah/ubah, mendukung upload gambar lewat multipart), delete, toggle (aktif/nonaktif).
- */
 define('IS_API', true);
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 api_require_method('POST');
-api_require_admin();      // pemeriksaan role di server; tombol yang disembunyikan di frontend tidak cukup
+api_require_admin();    
 api_require_csrf();
 $in     = api_input();
 $action = input_str($in, 'action', 40);
 
 switch ($action) {
     case 'save':
-        // id kosong = produk baru; id terisi = ubah produk yang ada.
         $id = null;
         if (isset($in['id']) && $in['id'] !== '') {
             $id = input_int($in, 'id');

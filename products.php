@@ -1,13 +1,9 @@
 <?php
-/**
- * products.php - Katalog produk: pencarian (setelah tombol Cari/Enter), filter kategori, dan pagination.
- * Semua parameter URL divalidasi: kategori dicocokkan dengan daftar dari database, q dibersihkan, page dibatasi.
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $q          = get_str('q', 100);
 $slug       = get_str('kategori', 60);
-$categoryId = $slug !== '' ? category_id_from_slug($slug) : null;   // slug yang tidak dikenal diabaikan
+$categoryId = $slug !== '' ? category_id_from_slug($slug) : null;  
 $slug       = $categoryId !== null ? $slug : '';
 
 $total    = catalog_count($categoryId, $q, true);
@@ -18,7 +14,7 @@ $pageTitle   = 'Produk';
 $activeNav   = 'products';
 $pageScripts = ['cart.js'];
 
-/** Tautan kategori yang mempertahankan kata kunci pencarian. */
+
 $categoryLink = static function (string $catSlug) use ($q): string {
     $params = array_filter(['kategori' => $catSlug, 'q' => $q], static fn($v) => $v !== '');
     return url('products.php') . ($params ? '?' . http_build_query($params) : '');

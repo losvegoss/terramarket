@@ -1,14 +1,10 @@
 <?php
-/**
- * admin/orders.php - Semua pesanan: pencarian, filter status, dan pagination.
- * Pencarian: ID pesanan (angka), nama/email Customer, atau nama penerima.
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
 $q      = get_str('q', 100);
-$status = get_choice('status', ORDER_STATUSES, '');   // hanya nilai dari whitelist yang diterima
+$status = get_choice('status', ORDER_STATUSES, '');  
 
 $where  = [];
 $params = [];

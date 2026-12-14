@@ -1,8 +1,4 @@
 <?php
-/**
- * admin/order-detail.php - Detail pesanan untuk Admin: Customer, alamat penerima, produk, pembayaran,
- * serta aksi verifikasi pembayaran dan perubahan status.
- */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();

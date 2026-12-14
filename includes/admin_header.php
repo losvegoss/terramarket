@@ -1,11 +1,4 @@
 <?php
-/**
- * includes/admin_header.php
- *
- * Kerangka bagian atas halaman Admin: <head>, sidebar, dan pembuka area konten.
- * Variabel: $pageTitle, $activeNav (dashboard|products|orders|payments|waste|notifications).
- * Halaman Admin harus memanggil require_admin() SEBELUM meng-include file ini.
- */
 $user      = current_user();
 $flash     = flash_pull();
 $pageTitle = $pageTitle ?? 'Admin';

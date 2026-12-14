@@ -1,7 +1,4 @@
 <?php
-/**
- * about.php - Halaman Tentang Kami. Isi disediakan langsung oleh sistem (tidak dapat diedit dari Admin).
- */
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $pageTitle = 'Tentang Kami';

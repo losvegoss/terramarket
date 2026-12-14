@@ -1,8 +1,8 @@
 <?php
-/**
- * customer/cart.php - Keranjang belanja Customer.
- * Isi keranjang dibaca dari database; ubah jumlah dan hapus produk dilakukan lewat AJAX (public/js/cart.js).
- */
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user  = require_customer();                 // wajib login sebagai Customer

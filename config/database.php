@@ -1,20 +1,20 @@
 <?php
-/**
- * config/database.php
- *
- * Koneksi database memakai PDO. Nilai default di bawah cocok dengan instalasi XAMPP standar
- * (user "root" tanpa password). Ubah jika konfigurasi MySQL Anda berbeda.
- */
+
+
+
+
+
+
 const DB_HOST = '127.0.0.1';
 const DB_PORT = '3306';
 const DB_NAME = 'terramarket';
 const DB_USER = 'root';
 const DB_PASS = '';
 
-/**
- * Mengembalikan satu objek PDO yang dipakai bersama selama satu request (pola singleton).
- * Dengan begitu koneksi tidak dibuka berulang kali.
- */
+
+
+
+
 function db(): PDO
 {
     static $pdo = null;
